@@ -1,129 +1,269 @@
-import React, { useState, useEffect } from "react";
-import { HiOutlineArrowNarrowLeft, HiOutlineArrowNarrowRight } from "react-icons/hi";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { FiArrowLeft, FiArrowRight } from 'react-icons/fi';
 
 const slides = [
   {
     id: 1,
-    title: "The Fall Collection Of Women Dresses",
-    subtitle: "Holiday Deals On Fashion Festive 2025",
-    image: "https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2", // Replace with your image
-    btnText: "SHOP NOW",
+    heading: "Fashion For Everyday\nFor Women Style",
+    subtext: "The 12 Biggest Spring/Summer 2025 Trends",
+    buttonText: "SHOP NOW",
+    image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?q=80&w=1200",
+    bgColor: "#EFEFEF",
   },
   {
     id: 2,
-    title: "New Luxury Watches For Men & Women",
-    subtitle: "Exclusive Anniversary Discounts Available",
-    image: "https://images.pexels.com/photos/953266/pexels-photo-953266.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
-    btnText: "EXPLORE",
+    heading: "New Arrivals\nSummer Collection",
+    subtext: "Discover the latest trends for the season",
+    buttonText: "SHOP NOW",
+    image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1200",
+    bgColor: "#F5F0EB",
+  },
+  {
+    id: 3,
+    heading: "Elegant Styles\nFor Every Occasion",
+    subtext: "Up to 40% off on selected items",
+    buttonText: "SHOP NOW",
+    image: "https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1200",
+    bgColor: "#EDE8E3",
   },
 ];
 
+const textVariants = {
+  enter: (direction) => ({
+    y: direction > 0 ? 60 : -60,
+    opacity: 0,
+  }),
+  center: {
+    y: 0,
+    opacity: 1,
+  },
+  exit: (direction) => ({
+    y: direction > 0 ? -60 : 60,
+    opacity: 0,
+  }),
+};
+
+const imageVariants = {
+  enter: (direction) => ({
+    x: direction > 0 ? 300 : -300,
+    opacity: 0,
+    scale: 1.1,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    scale: 1,
+  },
+  exit: (direction) => ({
+    x: direction > 0 ? -300 : 300,
+    opacity: 0,
+    scale: 0.95,
+  }),
+};
+
 const Banner = () => {
-  const [current, setCurrent] = useState(0);
+  const [[currentIndex, direction], setCurrentIndex] = useState([0, 0]);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [isHovered, setIsHovered] = useState(false);
 
-  const nextSlide = () => {
-    setCurrent((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
-  };
+  const paginate = useCallback(
+    (newDirection) => {
+      setCurrentIndex((prev) => {
+        const nextIndex =
+          (prev[0] + newDirection + slides.length) % slides.length;
+        return [nextIndex, newDirection];
+      });
+    },
+    []
+  );
 
-  const prevSlide = () => {
-    setCurrent((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
-  };
-
-  // Auto-slide every 8 seconds
+  // Auto-play
   useEffect(() => {
-    const timer = setInterval(nextSlide, 8000);
-    return () => clearInterval(timer);
-  }, [current]);
+    if (!isAutoPlaying) return;
+    const interval = setInterval(() => {
+      paginate(1);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [isAutoPlaying, paginate]);
+
+  const currentSlide = slides[currentIndex];
 
   return (
-    <section className="relative w-full h-[500px] md:h-[600px] lg:h-[85vh] bg-[#F3F3F3] overflow-hidden">
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={current}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.8 }}
-          className="relative w-full h-full flex flex-col md:flex-row items-center"
+    <div
+      className="relative w-full overflow-hidden"
+      onMouseEnter={() => {
+        setIsAutoPlaying(false);
+        setIsHovered(true);
+      }}
+      onMouseLeave={() => {
+        setIsAutoPlaying(true);
+        setIsHovered(false);
+      }}
+    >
+      {/* Background Color Transition */}
+      <motion.div
+        key={currentSlide.id + '-bg'}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6 }}
+        className="absolute inset-0"
+        style={{ backgroundColor: currentSlide.bgColor }}
+      />
+
+      {/* Main Container */}
+      <div className="relative max-w-[1536px] mx-auto h-[300px] sm:h-[400px] md:h-[500px] lg:h-[600px] xl:h-[700px]">
+        <div className="flex h-full items-center">
+          {/* Left Content */}
+          <div className="relative z-20 w-full lg:w-1/2 px-8 sm:px-12 md:px-16 lg:px-20 xl:px-28">
+            <AnimatePresence mode="wait" custom={direction}>
+              <motion.div
+                key={currentSlide.id + '-text'}
+                custom={direction}
+                variants={textVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.5, ease: 'easeOut' }}
+              >
+                {/* Heading */}
+                <motion.h1
+                  className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.2rem] xl:text-[3.5rem] font-serif font-medium text-gray-900 leading-tight whitespace-pre-line"
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1, duration: 0.6 }}
+                >
+                  {currentSlide.heading}
+                </motion.h1>
+
+                {/* Subtext */}
+                <motion.p
+                  className="mt-4 md:mt-6 text-sm sm:text-base text-gray-500 font-light tracking-wide"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3, duration: 0.5 }}
+                >
+                  {currentSlide.subtext}
+                </motion.p>
+
+                {/* Button */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5, duration: 0.5 }}
+                  className="mt-6 md:mt-8"
+                >
+                  <motion.button
+                    whileHover={{ scale: 1.05, boxShadow: '0 10px 30px rgba(210, 63, 87, 0.3)' }}
+                    whileTap={{ scale: 0.95 }}
+                    className="bg-[#D23F57] hover:bg-[#b8354a] text-white text-xs sm:text-sm font-bold tracking-[0.15em] px-7 py-3.5 sm:px-8 sm:py-4 transition-colors duration-300"
+                  >
+                    {currentSlide.buttonText}
+                  </motion.button>
+                </motion.div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Right Image */}
+          <div className="absolute right-0 top-0 h-full w-full lg:w-[55%] xl:w-[55%]">
+            <AnimatePresence mode="wait" custom={direction}>
+              <motion.div
+                key={currentSlide.id + '-image'}
+                custom={direction}
+                variants={imageVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }}
+                className="absolute inset-0"
+              >
+                {/* Gradient overlay for text readability on mobile */}
+                <div className="absolute inset-0 bg-gradient-to-r from-[#EFEFEF] via-[#EFEFEF]/70 to-transparent z-10 lg:from-transparent lg:via-transparent" />
+                
+                <img
+                  src={currentSlide.image}
+                  alt="Fashion Banner"
+                  className="w-full h-full object-cover object-top"
+                />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* Navigation Arrows */}
+        {/* Left Arrow */}
+        <motion.button
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: isHovered ? 1 : 0.6, x: 0 }}
+          whileHover={{ scale: 1.1, backgroundColor: '#D23F57', color: '#fff' }}
+          whileTap={{ scale: 0.9 }}
+          onClick={() => paginate(-1)}
+          className="absolute left-3 sm:left-5 md:left-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 bg-white rounded-full flex items-center justify-center shadow-lg text-gray-800 transition-all duration-300 hover:shadow-xl"
         >
-          {/* --- LEFT SIDE: TEXT CONTENT --- */}
-          <div className="w-full md:w-1/2 flex flex-col justify-center px-10 md:px-20 lg:px-32 z-10 text-center md:text-left pt-10 md:pt-0">
-            <motion.h1
-              initial={{ y: 30, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.3, duration: 0.6 }}
-              className="text-3xl md:text-5xl lg:text-6xl font-semibold text-[#1a1a1a] leading-tight mb-4"
+          <FiArrowLeft size={18} />
+        </motion.button>
+
+        {/* Right Arrow */}
+        <motion.button
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: isHovered ? 1 : 0.6, x: 0 }}
+          whileHover={{ scale: 1.1, backgroundColor: '#D23F57', color: '#fff' }}
+          whileTap={{ scale: 0.9 }}
+          onClick={() => paginate(1)}
+          className="absolute right-3 sm:right-5 md:right-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 bg-white rounded-full flex items-center justify-center shadow-lg text-gray-800 transition-all duration-300 hover:shadow-xl"
+        >
+          <FiArrowRight size={18} />
+        </motion.button>
+
+        {/* Bottom Progress / Dots */}
+        <div className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3">
+          {slides.map((slide, index) => (
+            <motion.button
+              key={slide.id}
+              onClick={() => setCurrentIndex([index, index > currentIndex ? 1 : -1])}
+              className="relative"
+              whileHover={{ scale: 1.2 }}
             >
-              {slides[current].title}
-            </motion.h1>
-            
-            <motion.p
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.5, duration: 0.6 }}
-              className="text-gray-500 text-sm md:text-base lg:text-lg mb-8 tracking-wide"
-            >
-              {slides[current].subtitle}
-            </motion.p>
+              <div
+                className={`h-2.5 rounded-full transition-all duration-500 ${
+                  index === currentIndex
+                    ? 'w-8 bg-[#D23F57]'
+                    : 'w-2.5 bg-gray-400/50 hover:bg-gray-500'
+                }`}
+              />
+              {index === currentIndex && (
+                <motion.div
+                  layoutId="activeDot"
+                  className="absolute inset-0 h-2.5 w-8 rounded-full bg-[#D23F57]"
+                  transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                />
+              )}
+            </motion.button>
+          ))}
+        </div>
 
-            <motion.div
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.7, duration: 0.6 }}
-            >
-              <button className="bg-[#C63B4C] text-white px-8 py-3 text-sm font-bold uppercase tracking-widest hover:bg-black transition-all duration-300 transform hover:-translate-y-1 shadow-lg">
-                {slides[current].btnText}
-              </button>
-            </motion.div>
-          </div>
-
-          {/* --- RIGHT SIDE: IMAGE --- */}
-          <div className="w-full md:w-1/2 h-full relative">
-            <motion.img
-              initial={{ scale: 1.1, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 1.2 }}
-              src={slides[current].image}
-              alt="Banner"
-              className="w-full h-full object-cover object-top md:object-center"
-            />
-          </div>
-        </motion.div>
-      </AnimatePresence>
-
-      {/* --- NAVIGATION ARROWS --- */}
-      
-      {/* Left Arrow (Red) */}
-      <button
-        onClick={prevSlide}
-        className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 bg-[#C63B4C] text-white rounded-full flex items-center justify-center hover:bg-black transition-colors z-20 shadow-md group"
-      >
-        <HiOutlineArrowNarrowLeft size={24} className="group-hover:-translate-x-1 transition-transform" />
-      </button>
-
-      {/* Right Arrow (White) */}
-      <button
-        onClick={nextSlide}
-        className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 bg-white text-black rounded-full flex items-center justify-center hover:bg-[#C63B4C] hover:text-white transition-all z-20 shadow-md group"
-      >
-        <HiOutlineArrowNarrowRight size={24} className="group-hover:translate-x-1 transition-transform" />
-      </button>
-
-      {/* --- DOT INDICATORS --- */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2">
-        {slides.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => setCurrent(index)}
-            className={`h-1 transition-all duration-300 ${
-              current === index ? "w-8 bg-[#C63B4C]" : "w-4 bg-gray-400"
-            }`}
+        {/* Progress Bar at Bottom */}
+        <div className="absolute bottom-0 left-0 w-full h-1 bg-gray-200/50 z-30">
+          <motion.div
+            key={currentIndex}
+            initial={{ width: '0%' }}
+            animate={{ width: isAutoPlaying ? '100%' : '0%' }}
+            transition={{ duration: 5, ease: 'linear' }}
+            className="h-full bg-[#D23F57]"
           />
-        ))}
+        </div>
       </div>
-    </section>
+    </div>
   );
 };
 
 export default Banner;
+
+
+
+
+
+
+
+

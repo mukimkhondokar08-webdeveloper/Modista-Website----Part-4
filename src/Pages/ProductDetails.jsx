@@ -1,205 +1,213 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   AiOutlineHeart, 
-  AiOutlineShareAlt 
+  AiOutlineRetweet, 
+  AiOutlineMinus, 
+  AiOutlinePlus,
+  AiOutlineEye,
+  AiOutlineShareAlt
 } from 'react-icons/ai';
-import { 
-  LiaEyeSolid, 
-  LiaBalanceScaleSolid 
-} from 'react-icons/lia';
-import { 
-  FiMinus, 
-  FiPlus, 
-  FiTruck 
-} from 'react-icons/fi';
-import { 
-  HiOutlineCube, 
-  HiOutlineInformationCircle 
-} from 'react-icons/hi';
-import { BiRuler } from 'react-icons/bi';
+import { HiOutlineShoppingBag } from 'react-icons/hi';
 import { IoIosArrowDown } from 'react-icons/io';
+import { TbTruckDelivery, TbRulerMeasure } from 'react-icons/tb';
+import { PiCoatHangerLight } from 'react-icons/pi';
+import { MdOutlineWash } from 'react-icons/md';
+import { useParams } from 'react-router-dom';
 
-const ProductPage = () => {
-  const [selectedImg, setSelectedImg] = useState(0);
+const ProductDetails = () => {
   const [quantity, setQuantity] = useState(1);
-  const [activeAccordion, setActiveAccordion] = useState(null);
+  const [selectedImg, setSelectedImg] = useState(0);
+  const [openAccordion, setOpenAccordion] = useState(null);
 
-  const images = [
-    "https://images.unsplash.com/photo-1581044777550-4cfa60707c03?q=80&w=600",
-    "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?q=80&w=600",
-    "https://images.unsplash.com/photo-1550639525-c97d455acf70?q=80&w=600"
-  ];
+  const { id } = useParams();
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-  const toggleAccordion = (index) => {
-    setActiveAccordion(activeAccordion === index ? null : index);
+  useEffect(() => {
+    const fetchProduct = async () => {
+      const pid = id || '1';
+      setLoading(true);
+      try {
+        const res = await fetch(`https://dummyjson.com/products/${pid}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        setProduct(data);
+      } catch (err) {
+        setError(err.message || 'Failed to load product');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProduct();
+  }, [id]);
+
+  const toggleAccordion = (id) => {
+    setOpenAccordion(openAccordion === id ? null : id);
   };
 
-  const accordionData = [
-    { title: "Shipping & Returns", icon: <FiTruck />, content: "Free shipping on orders over $100. Returns accepted within 30 days." },
-    { title: "Materials", icon: <HiOutlineCube />, content: "100% Viscose. Lightweight and breathable fabric perfect for summer." },
-    { title: "Size Chart", icon: <BiRuler />, content: "Standard fit. Model is wearing size Small." },
-    { title: "Care Instructions", icon: <HiOutlineInformationCircle />, content: "Hand wash cold. Do not bleach. Dry flat." },
-  ];
+  if (loading) return <div className="min-h-screen flex items-center justify-center">Loading product...</div>;
+  if (error) return <div className="min-h-screen flex items-center justify-center text-red-500">{error}</div>;
+  if (!product) return null;
 
   return (
-    <div className="min-h-screen bg-white font-sans text-[#444]">
-      {/* Breadcrumb */}
-      <nav className="py-4 px-4 border-b border-gray-100 text-center text-xs md:text-sm text-gray-500 bg-[#f9f9f9]">
-        Home / Bubbleroom KNOT L/S Viscose Shirt - Button-Down Blouse - Light Blue
+    <div className="min-h-screen bg-white font-sans text-[#444444] pb-20">
+      {/* Breadcrumbs */}
+      <nav className="py-8 text-center text-xs md:text-sm text-gray-500 border-b border-gray-100">
+        Home / {product.title}
       </nav>
 
-      <main className="max-w-7xl mx-auto px-4 py-8 md:py-12">
-        <div className="flex flex-col md:flex-row gap-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           
           {/* LEFT: Image Gallery */}
-          <div className="w-full md:w-[55%] flex flex-col-reverse md:flex-row gap-4">
+          <div className="lg:col-span-7 flex flex-col-reverse md:flex-row gap-4">
             {/* Thumbnails */}
-            <div className="flex md:flex-col gap-3 overflow-x-auto md:overflow-y-visible">
-              {images.map((img, index) => (
+            <div className="flex md:flex-col gap-3 w-full md:w-20 overflow-x-auto md:overflow-visible">
+              {product.images.map((img, idx) => (
                 <motion.div
-                  key={index}
+                  key={idx}
                   whileHover={{ scale: 1.05 }}
-                  onClick={() => setSelectedImg(index)}
-                  className={`cursor-pointer border-2 w-20 h-24 md:w-24 md:h-32 flex-shrink-0 transition-all duration-300 ${
-                    selectedImg === index ? "border-[#d23f57]" : "border-transparent"
+                  onClick={() => setSelectedImg(idx)}
+                  className={`cursor-pointer border-2 min-w-[80px] md:min-w-0 ${
+                    selectedImg === idx ? 'border-[#d23f57]' : 'border-transparent'
                   }`}
                 >
-                  <img src={img} alt="thumb" className="w-full h-full object-cover" />
+                  <img src={img} alt="thumb" className="w-full h-24 object-cover" />
                 </motion.div>
               ))}
             </div>
-            
+
             {/* Main Image */}
-            <div className="flex-1 bg-[#f3f3f3] overflow-hidden rounded-sm relative group">
+            <div className="flex-1 bg-[#f9f9f9] relative overflow-hidden group">
               <motion.img
                 key={selectedImg}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                src={images[selectedImg]}
-                alt="Product"
-                className="w-full h-[500px] md:h-[700px] object-cover"
+                initial={{ opacity: 0, scale: 1.1 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.4 }}
+                src={product.images[selectedImg]}
+                alt="Main product"
+                className="w-full h-auto object-cover"
               />
             </div>
           </div>
 
-          {/* RIGHT: Product Info */}
-          <div className="w-full md:w-[45%] flex flex-col space-y-5">
+          {/* RIGHT: Product Details */}
+          <div className="lg:col-span-5 space-y-6">
             <h1 className="text-2xl md:text-3xl font-medium text-black leading-tight">
-              Bubbleroom KNOT L/S Viscose Shirt - Button-Down Blouse - Light Blue
+              {product.title}
             </h1>
 
-            <div className="text-[#d23f57] text-2xl font-semibold">$25.00</div>
+            <div className="text-[#d23f57] text-2xl font-bold">
+              ${Number(product.price).toFixed(2)}
+            </div>
 
-            <p className="text-sm text-gray-500 leading-relaxed">
-              We make sure our apparels are crafted under our watchful eyes, with premium quality. 
-              The fabric is breathable. The stitches are seamed in a way that will contour your physique...
+            <p className="text-sm leading-relaxed text-gray-600">
+              {product.description}
             </p>
 
-            {/* Live View Counter */}
-            <div className="flex items-center gap-2 text-sm">
-              <LiaEyeSolid className="text-xl animate-pulse text-gray-600" />
-              <span>15 people are viewing this right now</span>
-            </div>
-
-            {/* Stock Progress */}
-            <div className="space-y-2">
+            {/* Live View & Stock */}
+            <div className="space-y-3 py-4 border-y border-gray-100">
+              <div className="flex items-center gap-2 text-sm italic">
+                <AiOutlineEye size={18} />
+                <span>15 people are viewing this right now</span>
+              </div>
               <div className="flex items-center gap-2 text-sm">
-                <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                <span>Availability : <span className="text-black font-medium">200 in stock</span></span>
-              </div>
-              <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                <motion.div 
-                   initial={{ width: 0 }}
-                   animate={{ width: '70%' }}
-                   className="h-full bg-green-500"
-                />
+                <span className="text-gray-500 font-semibold">Availability :</span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-green-500"></span>
+                  {product.stock ?? '—'} in stock
+                </span>
               </div>
             </div>
 
-            {/* Quantity and Action Buttons */}
-            <div className="pt-4 space-y-4">
-              <p className="text-xs font-bold uppercase text-black">Quantity</p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <div className="flex items-center border border-gray-300 w-fit">
+            {/* Quantity & Actions */}
+            <div className="space-y-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-black">Quantity</p>
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex items-center border border-gray-300 rounded">
                   <button 
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="p-3 hover:text-[#d23f57] transition-colors"><FiMinus /></button>
-                  <input 
-                    type="number" 
-                    value={quantity} 
-                    readOnly
-                    className="w-12 text-center text-sm focus:outline-none" 
-                  />
+                    className="p-3 hover:text-[#d23f57] transition-colors"
+                  >
+                    <AiOutlineMinus size={14} />
+                  </button>
+                  <span className="w-12 text-center text-sm font-semibold">{quantity}</span>
                   <button 
                     onClick={() => setQuantity(quantity + 1)}
-                    className="p-3 hover:text-[#d23f57] transition-colors"><FiPlus /></button>
+                    className="p-3 hover:text-[#d23f57] transition-colors"
+                  >
+                    <AiOutlinePlus size={14} />
+                  </button>
                 </div>
-                
+
                 <motion.button
-                  whileHover={{ scale: 1.02 }}
+                  whileHover={{ backgroundColor: '#000' }}
                   whileTap={{ scale: 0.98 }}
-                  className="flex-1 bg-[#d23f57] text-white py-3 px-8 rounded-sm font-semibold text-sm transition-colors hover:bg-black"
+                  className="flex-1 bg-[#d23f57] text-white h-[50px] font-semibold uppercase text-xs tracking-widest transition-colors flex items-center justify-center gap-2"
                 >
-                  ADD TO CART
+                  Add to Cart
                 </motion.button>
               </div>
 
               <motion.button
-                whileHover={{ scale: 1.01 }}
-                className="w-full border-2 border-black py-3 px-8 rounded-sm font-semibold text-sm hover:bg-black hover:text-white transition-all"
+                whileHover={{ backgroundColor: '#d23f57', color: '#fff', borderColor: '#d23f57' }}
+                whileTap={{ scale: 0.98 }}
+                className="w-full h-[50px] border border-black text-black font-semibold uppercase text-xs tracking-widest transition-all"
               >
-                BUY IT NOW
+                Buy It Now
               </motion.button>
             </div>
 
             {/* Wishlist & Compare */}
-            <div className="flex items-center gap-6 py-2 border-b border-gray-100 pb-6">
+            <div className="flex gap-6 py-2 border-b border-gray-100">
               <button className="flex items-center gap-2 text-sm hover:text-[#d23f57] transition-colors">
-                <AiOutlineHeart className="text-lg" /> Wishlist
+                <AiOutlineHeart size={18} /> Wishlist
               </button>
               <button className="flex items-center gap-2 text-sm hover:text-[#d23f57] transition-colors">
-                <LiaBalanceScaleSolid className="text-lg" /> Compare
+                <AiOutlineRetweet size={18} /> Compare
               </button>
             </div>
 
-            {/* Meta Info */}
-            <div className="space-y-1 text-sm pt-2">
-              <p><span className="font-semibold text-black">SKU:</span> NHFL5-11</p>
-              <p><span className="font-semibold text-black">Vendor:</span> PUMA</p>
-              <p><span className="font-semibold text-black">Category:</span> Polo</p>
-              <p><span className="font-semibold text-black">Tags:</span> Cotton, Summer, Vintage</p>
+            {/* Meta Data */}
+            <div className="space-y-2 text-sm">
+              <p><span className="font-bold text-black uppercase text-[11px]">SKU:</span> {product.id}</p>
+              <p><span className="font-bold text-black uppercase text-[11px]">Vendor:</span> {product.brand}</p>
+              <p><span className="font-bold text-black uppercase text-[11px]">Category:</span> {product.category}</p>
+              <p><span className="font-bold text-black uppercase text-[11px]">Tags:</span> {Array.isArray(product.tags) ? product.tags.join(', ') : (product.tags || '')}</p>
             </div>
 
             {/* Accordions */}
-            <div className="pt-6 border-t border-gray-100">
-              {accordionData.map((item, idx) => (
-                <div key={idx} className="border-b border-gray-100">
-                  <button
-                    onClick={() => toggleAccordion(idx)}
-                    className="w-full flex items-center justify-between py-4 text-sm font-medium text-black hover:text-[#d23f57] transition-colors"
+            <div className="pt-6">
+              {[
+                { id: 1, title: 'Shipping & Returns', icon: <TbTruckDelivery /> },
+                { id: 2, title: 'Materials', icon: <PiCoatHangerLight /> },
+                { id: 3, title: 'Size Chart', icon: <TbRulerMeasure /> },
+                { id: 4, title: 'Care Instructions', icon: <MdOutlineWash /> }
+              ].map((item) => (
+                <div key={item.id} className="border-b border-gray-100 overflow-hidden">
+                  <button 
+                    onClick={() => toggleAccordion(item.id)}
+                    className="w-full py-4 flex items-center justify-between text-sm font-semibold text-black hover:text-[#d23f57] transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="text-lg">{item.icon}</span>
+                      <span className="text-xl">{item.icon}</span>
                       {item.title}
                     </div>
-                    <motion.div
-                      animate={{ rotate: activeAccordion === idx ? 180 : 0 }}
-                    >
+                    <motion.span animate={{ rotate: openAccordion === item.id ? 180 : 0 }}>
                       <IoIosArrowDown />
-                    </motion.div>
+                    </motion.span>
                   </button>
                   <AnimatePresence>
-                    {activeAccordion === idx && (
+                    {openAccordion === item.id && (
                       <motion.div
                         initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
+                        animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        className="overflow-hidden"
+                        className="pb-4 text-sm text-gray-500 px-8"
                       >
-                        <p className="pb-4 text-xs text-gray-500 leading-relaxed px-8">
-                          {item.content}
-                        </p>
+                        Free shipping on orders over $100. Returns available within 30 days.
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -208,14 +216,15 @@ const ProductPage = () => {
             </div>
 
             {/* Share */}
-            <button className="flex items-center gap-2 text-sm font-medium pt-4 hover:text-[#d23f57] transition-colors">
-              <AiOutlineShareAlt className="text-lg" /> Share
+            <button className="flex items-center gap-2 text-sm font-semibold hover:text-[#d23f57] pt-4">
+              <AiOutlineShareAlt size={18} /> Share
             </button>
+
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 };
 
-export default ProductPage;
+export default ProductDetails;
