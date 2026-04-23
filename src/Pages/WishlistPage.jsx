@@ -4,7 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Newsletter from '../Components/Newsletter';
 import Navbar from '../Components/Navbar';
 import Footer from '../Components/Footer';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 // Mock Data from the image
 const initialWishlist = [
@@ -57,6 +58,31 @@ const WishlistPage = () => {
     setItems(next);
     try { localStorage.setItem('wishlist', JSON.stringify(next)); } catch (err) {}
     try { window.dispatchEvent(new Event('wishlistUpdated')); } catch (e) {}
+  };
+
+  const navigate = useNavigate();
+  const addToCart = (item) => {
+    try {
+      const existing = JSON.parse(localStorage.getItem('cart') || '[]');
+      const found = existing.find(i => i.id === item.id);
+      if (found) {
+        found.quantity = (found.quantity || 1) + 1;
+      } else {
+        existing.push({
+          id: item.id,
+          title: item.name,
+          price: item.price,
+          image: item.image || '',
+          quantity: 1
+        });
+      }
+      localStorage.setItem('cart', JSON.stringify(existing));
+      try { window.dispatchEvent(new Event('cartUpdated')); } catch (e) {}
+      try { toast.success('Added to cart'); } catch (e) {}
+      navigate('/cart');
+    } catch (err) {
+      try { toast.error('Failed to add to cart'); } catch (e) {}
+    }
   };
 
   useEffect(() => {
@@ -148,6 +174,7 @@ const WishlistPage = () => {
                     {/* Add to Cart Button */}
                     <motion.button 
                       whileHover={{ backgroundColor: '#000' }}
+                      onClick={() => addToCart(item)}
                       className="mt-4 w-full sm:w-auto bg-[#D1344B] text-white text-[11px] font-bold tracking-widest px-6 py-3 uppercase transition-colors duration-300"
                     >
                       Add to Cart

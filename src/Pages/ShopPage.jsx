@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { 
   LayoutGrid, 
   List, 
@@ -13,10 +13,12 @@ import {
   X,
   ChevronLeft
 } from 'lucide-react';
+import { toast } from 'react-toastify';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '../Components/Navbar';
 import Newsletter from '../Components/Newsletter';
 import Footer from '../Components/Footer';
+import { HiEye } from 'react-icons/hi';
 
 // Products will be loaded from DummyJSON API
 
@@ -69,6 +71,7 @@ const ProductCard = ({ product, viewMode }) => {
           <button
             onClick={(e) => {
               e.stopPropagation();
+              let wasAdded = false;
               try {
                 const existing = JSON.parse(localStorage.getItem('wishlist') || '[]');
                 if (!existing.find(p => p.id === product.id)) {
@@ -81,12 +84,20 @@ const ProductCard = ({ product, viewMode }) => {
                     image: product.image
                   });
                   localStorage.setItem('wishlist', JSON.stringify(existing));
+                  wasAdded = true;
                 }
               } catch (err) {
                 localStorage.setItem('wishlist', JSON.stringify([{ id: product.id, brand: product.brand, name: product.name, price: product.price, oldPrice: product.oldPrice, image: product.image }]));
+                wasAdded = true;
               }
               try { window.dispatchEvent(new Event('wishlistUpdated')); } catch (e) {}
-              navigate('/wishlist');
+              if (wasAdded) {
+                toast.success('Added to wishlist');
+              } else {
+                toast.info('Already in wishlist');
+              }
+              // Delay navigation slightly so the toast is visible before route change
+              setTimeout(() => navigate('/wishlist'), 600);
             }}
             className="p-2 bg-white rounded-full shadow-md hover:bg-rose-500 hover:text-white transition-colors"
           >
@@ -97,7 +108,7 @@ const ProductCard = ({ product, viewMode }) => {
             onClick={(e) => { e.stopPropagation(); navigate(`/product/${product.id}`); }}
             className="p-2 bg-white rounded-full shadow-md hover:bg-rose-500 hover:text-white transition-colors"
           >
-            <RefreshCw size={16} />
+            <HiEye size={16} />
           </button>
         </div>
 
@@ -110,11 +121,11 @@ const ProductCard = ({ product, viewMode }) => {
 
         {/* Add to Cart Overlay */}
         {!isList && (
-          <div className="absolute bottom-0 left-0 right-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+          <a href={`/product/${product.id}`} className="absolute bottom-0 left-0 right-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
             <button className="w-full bg-rose-600 text-white py-3 text-xs font-bold uppercase tracking-widest hover:bg-black transition-colors">
               Add to Cart
             </button>
-          </div>
+          </a>
         )}
       </div>
 

@@ -8,8 +8,11 @@ import BlogPage from './Pages/BlogPage'
 import WishlistPage from './Pages/WishlistPage'
 import Shoppingcart from './Pages/Shoppingcart'
 import SearchbarPage from './Pages/SearchbarPage'
-
-
+import WomenPage from './Pages/WomenPage'
+import WatchPage from './Pages/WatchPage'
+import ShoesPage from './Pages/ShoesPage'
+import BackpackPage from './Pages/BackpackPage'
+import BuynowPage from './Pages/BuynowPage'
 
 const App = () => {
   return (
@@ -23,7 +26,11 @@ const App = () => {
       <Route path='/wishlist' element={<WishlistPage/>}/>
       <Route path='/cart' element={<Shoppingcart/>}/>
       <Route path='/search' element={<SearchbarPage/>}/>
-  
+      <Route path='/women' element={<WomenPage/>}/>
+      <Route path='/watch' element={<WatchPage/>}/>
+      <Route path='/bag' element={<BackpackPage/>}/>
+      <Route path='/shoes' element={<ShoesPage/>}/>
+      <Route path='/buynow' element={<BuynowPage/>} />
     </Routes>
     </>
   )

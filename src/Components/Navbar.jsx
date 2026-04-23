@@ -12,6 +12,7 @@ const Navbar = () => {
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [wishCount, setWishCount] = useState(0);
+  const [cartCount, setCartCount] = useState(0);
 
   // Mega Menu Data
   const shopCategories = [
@@ -52,36 +53,31 @@ const Navbar = () => {
     // custom event for same-window updates
     const onWishlistUpdated = () => readCount();
 
+    const readCartCount = () => {
+      try {
+        const raw = localStorage.getItem('cart');
+        const arr = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(arr) || arr.length === 0) return setCartCount(0);
+        const total = arr.reduce((s, it) => s + (it.quantity || 0), 0);
+        setCartCount(total);
+      } catch (err) {
+        setCartCount(0);
+      }
+    };
+
     window.addEventListener('storage', onStorage);
     window.addEventListener('wishlistUpdated', onWishlistUpdated);
+    window.addEventListener('cartUpdated', readCartCount);
+
+    // initial cart read
+    readCartCount();
 
     return () => {
       window.removeEventListener('storage', onStorage);
       window.removeEventListener('wishlistUpdated', onWishlistUpdated);
+      window.removeEventListener('cartUpdated', readCartCount);
     };
   }, []);
-
-    const watchesCategories = [
-    {
-      title: "Casual",
-      items: ["Active Casual", "Easy Shirts", "Casual Jacket", "Casual Shoes", "Tote Bag"],
-    },
-    {
-      title: "Girls Style",
-      items: ["Handbag", "Crop Tops", "Dress Skirt", "Outwear", "Shorts"],
-    },
-    {
-      title: "Retro Fashion",
-      items: ["Bucket Hat", "Denim Skirt", "Shimmer", "Tie-Dye", "Goggles"],
-    },
-  ];
-
-
-
-
-
-
-
 
 
   return (
@@ -111,7 +107,7 @@ const Navbar = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <ul className="hidden lg:flex items-center gap-8 text-[14px] font-semibold text-gray-800 tracking-wide uppercase">
+          <ul className="hidden lg:flex items-center gap-8 text-[14px] font-bold text-gray-900 tracking-wide uppercase">
             
             {/* Mega Menu Trigger */}
             <Link to="/shop" 
@@ -152,8 +148,6 @@ const Navbar = () => {
             <li className="hover:text-[#C63B4C] cursor-pointer transition-colors">Collections</li>
               <Link to="/" 
               className="group flex items-center gap-1 hover:text-[#C63B4C] cursor-pointer transition-colors h-20"
-              onMouseEnter={() => setIsMegaMenuOpen(true)}
-              onMouseLeave={() => setIsMegaMenuOpen(false)}
             >
               Watches
               <FiChevronDown className={`transition-transform duration-300 ${isMegaMenuOpen ? 'rotate-180' : ''}`} />
@@ -207,7 +201,7 @@ const Navbar = () => {
 
             <Link to={'/cart'} className="relative cursor-pointer group">
               <FiShoppingBag className="group-hover:text-[#C63B4C] transition-colors" />
-              <span className="absolute -top-2 -right-2 bg-[#C63B4C] text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">0</span>
+              <span className="absolute -top-2 -right-2 bg-[#C63B4C] text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">{cartCount}</span>
             </Link>
 
             {/* Mobile Toggle */}

@@ -13,7 +13,8 @@ import { IoIosArrowDown } from 'react-icons/io';
 import { TbTruckDelivery, TbRulerMeasure } from 'react-icons/tb';
 import { PiCoatHangerLight } from 'react-icons/pi';
 import { MdOutlineWash } from 'react-icons/md';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 const ProductDetails = () => {
   const [quantity, setQuantity] = useState(1);
@@ -24,6 +25,8 @@ const ProductDetails = () => {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [cartCount, setCartCount] = useState(0);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -42,6 +45,26 @@ const ProductDetails = () => {
     };
     fetchProduct();
   }, [id]);
+
+  // Fetch cart data and compute total quantity
+  useEffect(() => {
+    let mounted = true;
+    fetch('https://dummyjson.com/carts/1')
+      .then(res => res.json())
+      .then(data => {
+        if (!mounted) return;
+        console.log('Cart data:', data);
+        const products = Array.isArray(data.products) ? data.products : [];
+        const totalItems = products.reduce((sum, p) => sum + (p.quantity || 0), 0);
+        setCartCount(totalItems);
+      })
+      .catch(err => {
+        if (!mounted) return;
+        console.error('Failed to fetch cart:', err);
+        setCartCount(0);
+      });
+    return () => { mounted = false; };
+  }, []);
 
   const toggleAccordion = (id) => {
     setOpenAccordion(openAccordion === id ? null : id);
@@ -88,7 +111,7 @@ const ProductDetails = () => {
                 transition={{ duration: 0.4 }}
                 src={product.images[selectedImg]}
                 alt="Main product"
-                className="w-full h-auto object-cover"
+                className="w-full h-full object-top group-hover:scale-105 transition-transform"
               />
             </div>
           </div>
@@ -145,6 +168,30 @@ const ProductDetails = () => {
                 <motion.button
                   whileHover={{ backgroundColor: '#000' }}
                   whileTap={{ scale: 0.98 }}
+                  onClick={() => {
+                    try {
+                      const existing = JSON.parse(localStorage.getItem('cart') || '[]');
+                      const found = existing.find(i => i.id === product.id);
+                      if (found) {
+                        found.quantity = (found.quantity || 1) + quantity;
+                      } else {
+                        existing.push({
+                          id: product.id,
+                          title: product.title,
+                          price: product.price,
+                          image: (product.images && product.images[0]) || '',
+                          quantity: quantity
+                        });
+                      }
+                      localStorage.setItem('cart', JSON.stringify(existing));
+                      try { window.dispatchEvent(new Event('cartUpdated')); } catch (e) {}
+                      toast.success('Added to cart');
+                      // navigate to cart page
+                      navigate('/cart');
+                    } catch (err) {
+                      toast.error('Failed to add to cart');
+                    }
+                  }}
                   className="flex-1 bg-[#d23f57] text-white h-[50px] font-semibold uppercase text-xs tracking-widest transition-colors flex items-center justify-center gap-2"
                 >
                   Add to Cart
@@ -154,6 +201,22 @@ const ProductDetails = () => {
               <motion.button
                 whileHover={{ backgroundColor: '#d23f57', color: '#fff', borderColor: '#d23f57' }}
                 whileTap={{ scale: 0.98 }}
+                onClick={() => {
+                  try {
+                    const item = {
+                      id: product.id,
+                      title: product.title,
+                      price: product.price,
+                      image: (product.images && product.images[0]) || '',
+                      quantity
+                    };
+                    localStorage.setItem('buynowItem', JSON.stringify(item));
+                    toast.success('Proceeding to checkout');
+                    navigate('/buynow');
+                  } catch (err) {
+                    toast.error('Failed to proceed to checkout');
+                  }
+                }}
                 className="w-full h-[50px] border border-black text-black font-semibold uppercase text-xs tracking-widest transition-all"
               >
                 Buy It Now

@@ -2,9 +2,10 @@ import React, { useState, useEffect } from "react";
 import { FiHeart, FiLayers } from "react-icons/fi";
 import { FaStar } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { HiEye } from "react-icons/hi";
 // Products are now fetched from the API at runtime
 
 const TrendingProducts = () => {
@@ -26,6 +27,7 @@ const TrendingProducts = () => {
         setLoading(false);
       });
   }, []);
+  const navigate = useNavigate();
   const tabs = ["NEW ARRIVAL", "FEATURED", "BEST SELLING"];
 
   const addToWishlist = (product) => {
@@ -119,7 +121,7 @@ const TrendingProducts = () => {
                       <FiHeart size={16} />
                     </button>
                     <button className="w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-md text-gray-600 hover:bg-[#C63B4C] hover:text-white transition-colors">
-                      <FiLayers size={16} />
+                      <HiEye  size={16} />
                     </button>
                   </div>
 
@@ -133,7 +135,33 @@ const TrendingProducts = () => {
 
                   {/* Add To Cart Button Overlay */}
                   <div className="absolute bottom-0 left-0 right-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 z-20">
-                    <button className="w-full bg-[#C63B4C] text-white py-3 text-xs font-bold uppercase tracking-widest hover:bg-black transition-colors">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        try {
+                          const existing = JSON.parse(localStorage.getItem('cart') || '[]');
+                          const found = existing.find(i => i.id === product.id);
+                          if (found) {
+                            found.quantity = (found.quantity || 1) + 1;
+                          } else {
+                            existing.push({
+                              id: product.id,
+                              title: product.title,
+                              price: product.price,
+                              image: product.thumbnail || (product.images && product.images[0]) || '',
+                              quantity: 1
+                            });
+                          }
+                          localStorage.setItem('cart', JSON.stringify(existing));
+                          try { window.dispatchEvent(new Event('cartUpdated')); } catch (e) {}
+                          try { toast.success('Added to cart'); } catch (e) {}
+                          navigate('/cart');
+                        } catch (err) {
+                          try { toast.error('Failed to add to cart'); } catch (e) {}
+                        }
+                      }}
+                      className="w-full bg-[#C63B4C] text-white py-3 text-xs font-bold uppercase tracking-widest hover:bg-black transition-colors"
+                    >
                       Add To Cart
                     </button>
                   </div>

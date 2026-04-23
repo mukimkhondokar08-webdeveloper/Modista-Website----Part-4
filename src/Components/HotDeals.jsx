@@ -4,58 +4,14 @@ import { Navigation } from "swiper/modules";
 import { FiHeart, FiLayers, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { FaStar } from "react-icons/fa";
 import { motion } from "framer-motion";
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 // Import Swiper styles
 import "swiper/css";
 import "swiper/css/navigation";
 
-const products = [
-  {
-    id: 1,
-    brand: "PUMA",
-    title: "Reptilian Toe-Ring Slip-On Sandals For Women",
-    price: 19.0,
-    oldPrice: 25.0,
-    discount: "-24%",
-    image: "https://images.pexels.com/photos/3353621/pexels-photo-3353621.jpeg?auto=compress&cs=tinysrgb&w=600",
-  },
-  {
-    id: 2,
-    brand: "PUMA",
-    title: "Safari Select Classic Messenger Bag with Laptop and Tablet Sleeve",
-    price: 25.0,
-    oldPrice: 29.0,
-    discount: "-14%",
-    image: "https://images.pexels.com/photos/1152077/pexels-photo-1152077.jpeg?auto=compress&cs=tinysrgb&w=600",
-  },
-  {
-    id: 3,
-    brand: "LEVI'S",
-    title: "MVMT Leather Boulevard Analog White Dial Women Watch",
-    price: 37.0,
-    oldPrice: 39.0,
-    discount: "-5%",
-    image: "https://images.pexels.com/photos/280250/pexels-photo-280250.jpeg?auto=compress&cs=tinysrgb&w=600",
-  },
-  {
-    id: 4,
-    brand: "PUMA",
-    title: "Lizoleor Slip On Block Sandal Women Pointed Toe",
-    price: 12.0,
-    oldPrice: 14.0,
-    discount: "-14%",
-    image: "https://images.pexels.com/photos/13406450/pexels-photo-13406450.jpeg?auto=compress&cs=tinysrgb&w=600",
-  },
-  {
-    id: 5,
-    brand: "ADIDAS",
-    title: "Urban Training Backpack with Rain Cover",
-    price: 45.0,
-    oldPrice: 60.0,
-    discount: "-25%",
-    image: "https://images.pexels.com/photos/2905238/pexels-photo-2905238.jpeg?auto=compress&cs=tinysrgb&w=600",
-  },
-];
+const defaultProducts = [];
 
 const CountdownBox = ({ value, label }) => (
   <div className="flex flex-col items-center">
@@ -66,6 +22,41 @@ const CountdownBox = ({ value, label }) => (
 );
 
 const HotDeals = () => {
+  const [productsList, setProductsList] = useState();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    fetch('https://dummyjson.com/products?limit=10')
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(data => {
+        if (cancelled) return;
+        const mapped = (data.products || []).map(p => ({
+          id: p.id,
+          brand: p.brand || '',
+          title: p.title || '',
+          price: Number(p.price) || 0,
+          oldPrice: p.discountPercentage ? Number((p.price / (1 - p.discountPercentage / 100)).toFixed(2)) : null,
+          discount: p.discountPercentage ? `-${Math.round(p.discountPercentage)}%` : null,
+          image: p.thumbnail || (p.images && p.images[0]) || '',
+        }));
+        setProductsList(mapped.length ? mapped : defaultProducts);
+      })
+      .catch(err => {
+        if (cancelled) return;
+        console.error('Failed to load hot deals:', err);
+        setError(err.message || 'Failed to load deals');
+      })
+      .finally(() => { if (!cancelled) setLoading(false); });
+
+    return () => { cancelled = true; };
+  }, []);
   // --- Timer Logic ---
   const [timeLeft, setTimeLeft] = useState({ days: 641, hours: 23, mins: 55, secs: 7 });
 
@@ -100,6 +91,9 @@ const HotDeals = () => {
 
         {/* --- SLIDER SECTION --- */}
         <div className="relative group">
+          {loading && (<div className="text-center mb-6 text-gray-500">Loading deals...</div>)}
+          {error && (<div className="text-center mb-6 text-red-500">{error}</div>)}
+
           <Swiper
             modules={[Navigation]}
             spaceBetween={20}
@@ -115,7 +109,7 @@ const HotDeals = () => {
             }}
             className="pb-10"
           >
-            {products.map((product) => (
+            {(productsList || defaultProducts).map((product) => (
               <SwiperSlide key={product.id}>
                 <div className="bg-white border border-transparent hover:border-gray-100 hover:shadow-xl transition-all duration-300 p-4 relative group/card">
                   
@@ -136,16 +130,50 @@ const HotDeals = () => {
 
                   {/* Image */}
                   <div className="aspect-square w-full overflow-hidden mb-6 flex items-center justify-center bg-[#F9F9F9]">
-                    <img 
-                      src={product.image} 
+                    <img
+                      onClick={() => {
+                        try {
+                          toast.info('Opening product details');
+                          navigate(`/product/${product.id}`);
+                        } catch (err) {
+                          console.error(err);
+                        }
+                      }}
+                      src={product.image}
                       alt={product.title}
-                      className="w-full h-full object-cover mix-blend-multiply transition-transform duration-500 group-hover/card:scale-105"
+                      className="w-full h-full object-cover mix-blend-multiply transition-transform duration-500 group-hover/card:scale-105 cursor-pointer"
                     />
                   </div>
 
                   {/* Add to Cart Button (Slide Up) */}
                   <div className="absolute left-4 right-4 bottom-[140px] opacity-0 translate-y-4 group-hover/card:opacity-100 group-hover/card:translate-y-0 transition-all duration-300 z-20">
-                    <button className="w-full bg-[#C63B4C] text-white py-3 text-xs font-bold uppercase tracking-widest hover:bg-black">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        try {
+                          const existing = JSON.parse(localStorage.getItem('cart') || '[]');
+                          const found = existing.find(i => i.id === product.id);
+                          if (found) {
+                            found.quantity = (found.quantity || 1) + 1;
+                          } else {
+                            existing.push({
+                              id: product.id,
+                              title: product.title,
+                              price: product.price,
+                              image: product.image || '',
+                              quantity: 1
+                            });
+                          }
+                          localStorage.setItem('cart', JSON.stringify(existing));
+                          try { window.dispatchEvent(new Event('cartUpdated')); } catch (e) {}
+                          try { toast.success('Added to cart'); } catch (e) {}
+                          navigate('/cart');
+                        } catch (err) {
+                          try { toast.error('Failed to add to cart'); } catch (e) {}
+                        }
+                      }}
+                      className="w-full bg-[#C63B4C] text-white py-3 text-xs font-bold uppercase tracking-widest hover:bg-black"
+                    >
                       Add To Cart
                     </button>
                   </div>

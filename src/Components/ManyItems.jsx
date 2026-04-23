@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from 'react-router-dom';
 import { FiArrowUp } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -27,6 +28,7 @@ const categories = [
 
 const CategoryItems = () => {
   const [showScroll, setShowScroll] = useState(false);
+  const navigate = useNavigate();
 
   // Handle Scroll to Top Visibility
   useEffect(() => {
@@ -62,6 +64,7 @@ const CategoryItems = () => {
               {/* Image Container */}
               <div className="aspect-[3/4] overflow-hidden">
                 <img
+                  onClick={() => item.title === 'Sneakers Shoes' ? navigate('/shoes') : item.title === 'Casual Backpack' ? navigate('/bag') : item.title === 'Bridal Watch' ? navigate('/watch') : navigate('/women')}
                   src={item.image}
                   alt={item.title}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
