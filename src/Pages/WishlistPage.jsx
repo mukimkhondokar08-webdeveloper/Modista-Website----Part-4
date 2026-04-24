@@ -103,7 +103,7 @@ const WishlistPage = () => {
     <Navbar/>
     
     
-      <div className="min-h-screen bg-white font-sans text-[#222]">
+      <div className="h-full bg-white font-sans text-[#222]">
       {/* Header Section */}
       <header className="py-12 text-center border-b border-gray-100">
         <h1 className="text-3xl md:text-4xl font-medium mb-2">Wishlist</h1>

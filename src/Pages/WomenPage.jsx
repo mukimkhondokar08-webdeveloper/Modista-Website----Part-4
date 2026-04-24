@@ -15,6 +15,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '../Components/Navbar';
 import Newsletter from '../Components/Newsletter';
 import Footer from '../Components/Footer';
+import { useNavigate } from 'react-router-dom';
+
 
 // Products loaded from DummyJSON categories (womens-dresses + womens-tops)
 const initialProducts = [];
@@ -48,7 +50,7 @@ const FilterSection = ({ title, children }) => {
 
 const ProductCard = ({ product, viewMode }) => {
   const isList = viewMode === 'list';
-
+  const navigate = useNavigate();
   return (
     <motion.div 
       layout
@@ -73,6 +75,7 @@ const ProductCard = ({ product, viewMode }) => {
         </div>
 
         <img 
+          onClick={() => navigate(`/product/${product.id}`)}
           src={product.image} 
           alt={product.name} 
           className="w-full h-full object-cover mix-blend-multiply group-hover:scale-110 transition-transform duration-700" 

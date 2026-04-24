@@ -7,19 +7,19 @@ const serviceData = [
     id: 1,
     icon: <LiaTruckSolid />,
     title: "Free Shipping for orders $130",
-    desc: "Lorem Ipsum is simply dummy text of more has been the typesetting industry.",
+    desc: "Free shipping on all orders over $130. No minimum purchase required. Shop now and enjoy fast, reliable delivery straight to your doorstep.",
   },
   {
     id: 2,
     icon: <LiaPiggyBankSolid />,
     title: "Money Back Guarantee",
-    desc: "Lorem Ipsum is simply dummy text of more has been the typesetting industry.",
+    desc: "Not satisfied with your purchase? We offer a 30-day money-back guarantee. No questions asked.",
   },
   {
     id: 3,
     icon: <LiaHeadsetSolid />,
     title: "24/7 Support Services",
-    desc: "Lorem Ipsum is simply dummy text of more has been the typesetting industry.",
+    desc: "Our dedicated support team is available around the clock to assist you with any questions or concerns. Contact us anytime for prompt and helpful assistance.",
   },
 ];
 

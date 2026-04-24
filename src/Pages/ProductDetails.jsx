@@ -111,7 +111,7 @@ const ProductDetails = () => {
                 transition={{ duration: 0.4 }}
                 src={product.images[selectedImg]}
                 alt="Main product"
-                className="w-full h-full object-top group-hover:scale-105 transition-transform"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform"
               />
             </div>
           </div>

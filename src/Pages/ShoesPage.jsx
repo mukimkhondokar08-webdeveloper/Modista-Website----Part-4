@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '../Components/Navbar';
+import { useNavigate } from 'react-router-dom';
 import Newsletter from '../Components/Newsletter';
 import Footer from '../Components/Footer';
 
@@ -48,6 +49,7 @@ const FilterSection = ({ title, children }) => {
 
 const ProductCard = ({ product, viewMode }) => {
   const isList = viewMode === 'list';
+  const navigate = useNavigate();
 
   return (
     <motion.div 
@@ -73,6 +75,7 @@ const ProductCard = ({ product, viewMode }) => {
         </div>
 
         <img 
+          onClick={() => navigate(`/product/${product.id}`)}
           src={product.image} 
           alt={product.name} 
           className="w-full h-full object-cover mix-blend-multiply group-hover:scale-110 transition-transform duration-700" 
@@ -124,7 +127,7 @@ const ProductCard = ({ product, viewMode }) => {
   );
 };
 
-export default function WomensClothes() {
+const ShoesPage = () => {  
   const [viewMode, setViewMode] = useState('grid');
   const [mobileSidebar, setMobileSidebar] = useState(false);
   const [products, setProducts] = useState([]);
@@ -246,26 +249,6 @@ export default function WomensClothes() {
               </div>
             </FilterSection>
 
-            <FilterSection title="Color">
-              <div className="flex flex-wrap gap-2.5">
-                {['black', '#D1344B', '#90A17D', '#9ED5C5', '#82C3EC', 'white'].map((c, i) => (
-                  <button 
-                    key={i} 
-                    style={{ backgroundColor: c }} 
-                    className={`w-6 h-6 rounded-full border ${c === 'white' ? 'border-gray-200' : 'border-transparent'} hover:scale-110 transition-transform`}
-                  />
-                ))}
-              </div>
-            </FilterSection>
-
-            <FilterSection title="Size">
-              {['Small (2)', 'Medium (1)', 'Large (1)', 'Extra Large (2)'].map((s) => (
-                <label key={s} className="flex items-center gap-3 text-[13px] text-gray-600 cursor-pointer group">
-                  <input type="checkbox" className="w-4 h-4 border-gray-300 text-[#D1344B] focus:ring-0" />
-                  <span className="group-hover:text-[#D1344B]">{s}</span>
-                </label>
-              ))}
-            </FilterSection>
           </aside>
 
           {/* Product Grid */}
@@ -311,14 +294,10 @@ export default function WomensClothes() {
  <Newsletter/>
 
  <Footer/>
- 
- 
- 
- 
- 
- 
- 
- 
+
  </>
-  );
+);
 }
+
+
+export default ShoesPage;

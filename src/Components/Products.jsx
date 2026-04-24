@@ -125,13 +125,13 @@ const TrendingProducts = () => {
                     </button>
                   </div>
 
-                  <Link to={`/product/${product.id}`} className="block w-full h-full">
+                  <a href={`/product/${product.id}`} className="block w-full h-full">
                     <img 
                       src={product.thumbnail || product.image || (product.images && product.images[0])} 
                       alt={product.title} 
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                  </Link>
+                  </a>
 
                   {/* Add To Cart Button Overlay */}
                   <div className="absolute bottom-0 left-0 right-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 z-20">
@@ -173,9 +173,9 @@ const TrendingProducts = () => {
                     {product.brand}
                   </p>
                   <h3 className="text-[14px] text-gray-800 font-medium line-clamp-2 h-10 leading-snug cursor-pointer">
-                    <Link to={`/product/${product.id}`} className="hover:text-[#C63B4C] block">
+                    <a href={`/product/${product.id}`} className="hover:text-[#C63B4C] block">
                       {product.title}
-                    </Link>
+                    </a>
                   </h3>
                   
                   {/* Stars */}

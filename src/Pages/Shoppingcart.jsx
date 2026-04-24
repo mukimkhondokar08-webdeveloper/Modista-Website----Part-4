@@ -96,7 +96,7 @@ const ShoppingCartEmpty = () => {
     <>
     <Navbar/>
 
-    <div className="relative min-h-screen w-full bg-white flex flex-col items-center justify-center font-sans">
+    <div className="relative h-full w-full bg-white flex flex-col items-center justify-center font-sans">
 
       {/* Main Content Container */}
       <motion.div 

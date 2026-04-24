@@ -129,7 +129,7 @@ const HotDeals = () => {
                   </div>
 
                   {/* Image */}
-                  <div className="aspect-square w-full overflow-hidden mb-6 flex items-center justify-center bg-[#F9F9F9]">
+                  <a href={`/product/${product.id}`} className="aspect-square w-full overflow-hidden mb-6 flex items-center justify-center bg-[#F9F9F9]">
                     <img
                       onClick={() => {
                         try {
@@ -143,7 +143,7 @@ const HotDeals = () => {
                       alt={product.title}
                       className="w-full h-full object-cover mix-blend-multiply transition-transform duration-500 group-hover/card:scale-105 cursor-pointer"
                     />
-                  </div>
+                  </a>
 
                   {/* Add to Cart Button (Slide Up) */}
                   <div className="absolute left-4 right-4 bottom-[140px] opacity-0 translate-y-4 group-hover/card:opacity-100 group-hover/card:translate-y-0 transition-all duration-300 z-20">

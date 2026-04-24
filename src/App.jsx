@@ -13,7 +13,11 @@ import WatchPage from './Pages/WatchPage'
 import ShoesPage from './Pages/ShoesPage'
 import BackpackPage from './Pages/BackpackPage'
 import BuynowPage from './Pages/BuynowPage'
-
+import EasyTshirt from './Pages/EasyTshirt'
+import CasualBag from './Pages/CasualBag'
+import CasualJackets from './Pages/CasualJakcet'
+import CasualShoes from './Pages/CasualShoes'
+import ToteBag from './Pages/ToteBag'
 const App = () => {
   return (
     <>
@@ -31,6 +35,11 @@ const App = () => {
       <Route path='/bag' element={<BackpackPage/>}/>
       <Route path='/shoes' element={<ShoesPage/>}/>
       <Route path='/buynow' element={<BuynowPage/>} />
+      <Route path='/easy-tshirt' element={<EasyTshirt/>} />
+      <Route path='/casual-jacket' element={<CasualJackets/>} />
+      <Route path='/casual-bag' element={<CasualBag/>} />
+      <Route path='/casual-shoes' element={<CasualShoes/>} />
+      <Route path='/tote-bag' element={<ToteBag/>} />
     </Routes>
     </>
   )

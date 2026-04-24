@@ -9,6 +9,7 @@ import { Link } from "react-router-dom";
 
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileShopOpen, setIsMobileShopOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [wishCount, setWishCount] = useState(0);
   const [cartCount, setCartCount] = useState(0);
@@ -108,29 +109,40 @@ const Navbar = () => {
           {/* Desktop Navigation */}
           <ul className="hidden lg:flex items-center gap-8 text-[14px] font-bold text-gray-900 tracking-wide uppercase">
 
-            {/* Shop - pure Tailwind group hover */}
-            <li className="relative h-20 flex items-center group">
+            {/* Shop - mega menu (hover on desktop) */}
+            <li className="h-20 flex items-center group">
               <Link to="/shop" className="flex items-center gap-1 hover:text-[#C63B4C] cursor-pointer transition-colors">
-                Shop <FiChevronDown className="ml-1 transform transition-transform duration-300 group-hover:rotate-180" />
+              Shop 
+              <FiChevronDown className="ml-1 transform transition-transform duration-300 group-hover:rotate-180" />
+              
               </Link>
 
-              <div className="absolute left-0 top-full w-full bg-white shadow-xl border-t border-gray-100 z-50 py-10 px-20 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto">
+              <div className="absolute left-0 top-full w-full bg-white shadow-xl border-t border-gray-100 z-50 py-10 px-20 opacity-0 translate-y-2 group-hover:opacity-500 group-hover:translate-y-0 transition-all duration-500 pointer-events-none group-hover:pointer-events-auto">
                 <div className="max-w-4xl mx-auto grid grid-cols-3 gap-8">
                   {shopCategories.map((cat, idx) => (
                     <div key={idx}>
                       <h3 className="text-black font-bold text-base mb-4 capitalize text-left">{cat.title}</h3>
                       <ul className="space-y-3 text-left">
-                        {cat.items.map((item, i) => (
-                          <li key={i}>
-                            {item === 'Easy Shirts' ? (
-                              <Link to="/easy-tshirt" className="block text-gray-500 font-normal hover:text-[#C63B4C] transition-colors cursor-pointer normal-case text-[15px] text-left">
-                                {item}
-                              </Link>
-                            ) : (
-                              <span className="block text-gray-500 font-normal hover:text-[#C63B4C] transition-colors cursor-pointer normal-case text-[15px] text-left">{item}</span>
-                            )}
-                          </li>
-                        ))}
+                        {cat.items.map((item, i) => {
+                          const path = item === 'Easy Shirts'
+                            ? '/easy-tshirt'
+                            : item === 'Casual Jacket'
+                            ? '/casual-jacket'
+                            : item === 'Tote Bag'
+                            ? '/tote-bag'
+                            : item === 'Casual Shoes'
+                            ? '/casual-shoes'
+                            : null;
+                          return (
+                            <li key={i}>
+                              {path ? (
+                                <Link to={path} className="block text-gray-500 font-normal hover:text-[#C63B4C] transition-colors cursor-pointer normal-case text-[15px] text-left">{item}</Link>
+                              ) : (
+                                <span className="block text-gray-500 font-normal hover:text-[#C63B4C] transition-colors cursor-pointer normal-case text-[15px] text-left">{item}</span>
+                              )}
+                            </li>
+                          );
+                        })}
                       </ul>
                     </div>
                   ))}
@@ -145,29 +157,6 @@ const Navbar = () => {
               <Link to="/" className="flex items-center gap-1 hover:text-[#C63B4C] cursor-pointer transition-colors">
                 Watches <FiChevronDown className="ml-1 transform transition-transform duration-300 group-hover:rotate-180" />
               </Link>
-
-              <div className="absolute left-0 top-full w-full bg-white shadow-xl border-t border-gray-100 z-50 py-10 px-20 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto">
-                <div className="max-w-4xl mx-auto grid grid-cols-3 gap-8">
-                  {shopCategories.map((cat, idx) => (
-                    <div key={idx}>
-                      <h3 className="text-black font-bold text-base mb-4 capitalize text-left">{cat.title}</h3>
-                      <ul className="space-y-3 text-left">
-                        {cat.items.map((item, i) => (
-                          <li key={i}>
-                            {item === 'Easy Shirts' ? (
-                              <Link to="/easy-tshirt" className="text-gray-500 font-normal hover:text-[#C63B4C] transition-colors cursor-pointer normal-case text-[15px]">
-                                {item}
-                              </Link>
-                            ) : (
-                              <span className="text-gray-500 font-normal hover:text-[#C63B4C] transition-colors cursor-pointer normal-case text-[15px]">{item}</span>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              </div>
             </li>
 
             <li><Link to={'/contact'} className="hover:text-[#C63B4C] cursor-pointer transition-colors">Contact</Link></li>
@@ -214,14 +203,51 @@ const Navbar = () => {
             animate={{ x: 0 }}
             exit={{ x: "-100%" }}
             transition={{ type: "tween" }}
-            className="fixed inset-0 top-0 left-0 w-full h-screen bg-white z-[60] lg:hidden p-6"
+            className="fixed inset-0 top-0 left-0 w-full h-screen bg-zinc-300 z-[60] lg:hidden p-6"
           >
             <div className="flex justify-between items-center mb-10">
               <span className="text-2xl font-bold">MODISTA</span>
               <FiX className="text-3xl cursor-pointer" onClick={() => setIsMobileMenuOpen(false)} />
             </div>
             <ul className="space-y-6 text-lg font-semibold text-center uppercase tracking-wider">
-              <li className="border-b-gray-500 pb-2 flex justify-center items-center">Shop <FiChevronDown /></li>
+              <li className="border-b-gray-500 pb-2">
+                <button
+                  onClick={() => setIsMobileShopOpen(!isMobileShopOpen)}
+                  aria-expanded={isMobileShopOpen}
+                  className="w-full flex justify-center items-center gap-2 uppercase"
+                >
+                  Shop <FiChevronDown className={`transform transition-transform ${isMobileShopOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {/* Mobile shop categories (collapsible) */}
+                <motion.ul
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={isMobileShopOpen ? { height: 'auto', opacity: 1 } : { height: 0, opacity: 0 }}
+                  transition={{ type: 'tween' }}
+                  className="overflow-hidden mt-4"
+                >
+                  {shopCategories.map((cat, idx) => (
+                    <li key={idx} className="mb-3 text-left px-6">
+                      <div className="font-bold text-sm mb-2 text-center">{cat.title}</div>
+                      <ul className="space-y-1 text-center">
+                        {cat.items.map((item, i) => {
+                          const path = item === 'Easy Shirts' ? '/easy-tshirt' : item === 'Casual Jacket' ? '/casual-jacket' : item === 'Tote Bag' ? '/tote-bag' : null;
+                          return (
+                            <li key={i}>
+                              {path ? (
+                                <Link to={path} className="text-sm text-gray-600 hover:text-[#C63B4C] block">{item}</Link>
+                              ) : (
+                                <span className="text-sm text-gray-600 block">{item}</span>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </li>
+                  ))}
+                </motion.ul>
+              </li>
+
               <li className="border-b-gray-500 pb-2">Collections</li>
               <li className="border-b-gray-500 pb-2">Watches</li>
               <li className="border-b-gray-500 pb-2">Contact</li>

@@ -11,55 +11,7 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
-const defaultRelatedProducts = [
-  {
-    id: 1,
-    brand: 'PUMA',
-    name: 'Lizoleor Slip On Block Sandal Women Pointed Toe',
-    price: 12.00,
-    oldPrice: 14.00,
-    discount: '-14%',
-    image: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=500&q=80',
-    rating: 0,
-  },
-  {
-    id: 2,
-    brand: 'WRANGLER',
-    name: 'NOTWILD Beanies for Boys and Girls Double Layer for Winter...',
-    price: 34.00,
-    oldPrice: null,
-    image: 'https://images.unsplash.com/photo-1576871337622-98d48d390e49?w=500&q=80',
-    rating: 0,
-  },
-  {
-    id: 3,
-    brand: 'LIVERPOOL',
-    name: "Emporio Armani Men's Grey Box Multi Logo Sweatshirt",
-    price: 89.00,
-    oldPrice: null,
-    image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=500&q=80',
-    rating: 0,
-  },
-  {
-    id: 4,
-    brand: "LEVI'S",
-    name: "LookbookStore Women's Distressed Jeans Ripped Denim Shorts, Sodali...",
-    price: 25.00,
-    oldPrice: null,
-    image: 'https://images.unsplash.com/photo-1591195853828-11db59a44f6b?w=500&q=80',
-    rating: 0,
-  },
-  {
-    id: 5,
-    brand: 'PUMA',
-    name: 'Classic Leather Handbag - Limited Edition',
-    price: 45.00,
-    oldPrice: 60.00,
-    discount: '-25%',
-    image: 'https://images.unsplash.com/photo-1584917033904-493bb3ce3fe1?w=500&q=80',
-    rating: 0,
-  }
-];
+const defaultRelatedProducts = [];
 
 const ProductCard = ({ product }) => {
   const navigate = useNavigate();
@@ -111,6 +63,7 @@ const ProductCard = ({ product }) => {
 
         {/* Main Product Image */}
         <img 
+          onClick={() => navigate(`/product/${product.id}`)}
           src={product.image} 
           alt={product.name} 
           className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500"

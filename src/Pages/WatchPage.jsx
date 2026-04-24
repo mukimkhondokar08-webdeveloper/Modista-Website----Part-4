@@ -15,6 +15,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '../Components/Navbar';
 import Newsletter from '../Components/Newsletter';
 import Footer from '../Components/Footer';
+import { Navigate, useNavigate } from 'react-router-dom';
 
 // Products will be fetched from the dummyjson search API
 const API_URL = 'https://dummyjson.com/products/search?q=watch';
@@ -48,7 +49,7 @@ const FilterSection = ({ title, children }) => {
 
 const ProductCard = ({ product, viewMode }) => {
   const isList = viewMode === 'list';
-
+   const navigate = useNavigate();
   return (
     <motion.div 
       layout
@@ -72,7 +73,8 @@ const ProductCard = ({ product, viewMode }) => {
           </button>
         </div>
 
-        <img 
+        <img
+          onClick={() => navigate(`/product/${product.id}`)}
           src={product.image} 
           alt={product.name} 
           className="w-full h-full object-cover mix-blend-multiply group-hover:scale-110 transition-transform duration-700" 
