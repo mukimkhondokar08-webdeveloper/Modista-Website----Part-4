@@ -9,7 +9,6 @@ import { Link } from "react-router-dom";
 
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [wishCount, setWishCount] = useState(0);
   const [cartCount, setCartCount] = useState(0);
@@ -108,79 +107,71 @@ const Navbar = () => {
 
           {/* Desktop Navigation */}
           <ul className="hidden lg:flex items-center gap-8 text-[14px] font-bold text-gray-900 tracking-wide uppercase">
-            
-            {/* Mega Menu Trigger */}
-            <Link to="/shop" 
-              className="group flex items-center gap-1 hover:text-[#C63B4C] cursor-pointer transition-colors h-20"
-              onMouseEnter={() => setIsMegaMenuOpen(true)}
-              onMouseLeave={() => setIsMegaMenuOpen(false)}
-            >
-              Shop <FiChevronDown className={`transition-transform duration-300 ${isMegaMenuOpen ? 'rotate-180' : ''}`} />
-              
-              {/* Mega Menu Dropdown */}
-              <AnimatePresence>
-                {isMegaMenuOpen && (
-                  <motion.div 
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 15 }}
-                    className="absolute top-20 left-0 w-full bg-white shadow-xl border-t border-gray-100 z-50 py-10 px-20"
-                  >
-                    <div className="max-w-4xl mx-auto grid grid-cols-3 gap-8">
-                      {shopCategories.map((cat, idx) => (
-                        <div key={idx}>
-                          <h3 className="text-black font-bold text-base mb-4 capitalize">{cat.title}</h3>
-                          <ul className="space-y-3">
-                            {cat.items.map((item, i) => (
-                              <li key={i} className="text-gray-500 font-normal hover:text-[#C63B4C] transition-colors cursor-pointer normal-case text-[15px]">
+
+            {/* Shop - pure Tailwind group hover */}
+            <li className="relative h-20 flex items-center group">
+              <Link to="/shop" className="flex items-center gap-1 hover:text-[#C63B4C] cursor-pointer transition-colors">
+                Shop <FiChevronDown className="ml-1 transform transition-transform duration-300 group-hover:rotate-180" />
+              </Link>
+
+              <div className="absolute left-0 top-full w-full bg-white shadow-xl border-t border-gray-100 z-50 py-10 px-20 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto">
+                <div className="max-w-4xl mx-auto grid grid-cols-3 gap-8">
+                  {shopCategories.map((cat, idx) => (
+                    <div key={idx}>
+                      <h3 className="text-black font-bold text-base mb-4 capitalize text-left">{cat.title}</h3>
+                      <ul className="space-y-3 text-left">
+                        {cat.items.map((item, i) => (
+                          <li key={i}>
+                            {item === 'Easy Shirts' ? (
+                              <Link to="/easy-tshirt" className="block text-gray-500 font-normal hover:text-[#C63B4C] transition-colors cursor-pointer normal-case text-[15px] text-left">
                                 {item}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
+                              </Link>
+                            ) : (
+                              <span className="block text-gray-500 font-normal hover:text-[#C63B4C] transition-colors cursor-pointer normal-case text-[15px] text-left">{item}</span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </Link>
+                  ))}
+                </div>
+              </div>
+            </li>
 
             <li className="hover:text-[#C63B4C] cursor-pointer transition-colors">Collections</li>
-              <Link to="/" 
-              className="group flex items-center gap-1 hover:text-[#C63B4C] cursor-pointer transition-colors h-20"
-            >
-              Watches
-              <FiChevronDown className={`transition-transform duration-300 ${isMegaMenuOpen ? 'rotate-180' : ''}`} />
-              
-              {/* Mega Menu Dropdown */}
-              <AnimatePresence>
-                {isMegaMenuOpen && (
-                  <motion.div 
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 15 }}
-                    className="absolute top-20 left-0 w-full bg-white shadow-xl border-t border-gray-100 z-50 py-10 px-20"
-                  >
-                    <div className="max-w-4xl mx-auto grid grid-cols-3 gap-8">
-                      {shopCategories.map((cat, idx) => (
-                        <div key={idx}>
-                          <h3 className="text-black font-bold text-base mb-4 capitalize">{cat.title}</h3>
-                          <ul className="space-y-3">
-                            {cat.items.map((item, i) => (
-                              <li key={i} className="text-gray-500 font-normal hover:text-[#C63B4C] transition-colors cursor-pointer normal-case text-[15px]">
+
+            {/* Watches - another group-controlled mega menu */}
+            <li className="relative h-20 flex items-center group">
+              <Link to="/" className="flex items-center gap-1 hover:text-[#C63B4C] cursor-pointer transition-colors">
+                Watches <FiChevronDown className="ml-1 transform transition-transform duration-300 group-hover:rotate-180" />
+              </Link>
+
+              <div className="absolute left-0 top-full w-full bg-white shadow-xl border-t border-gray-100 z-50 py-10 px-20 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto">
+                <div className="max-w-4xl mx-auto grid grid-cols-3 gap-8">
+                  {shopCategories.map((cat, idx) => (
+                    <div key={idx}>
+                      <h3 className="text-black font-bold text-base mb-4 capitalize text-left">{cat.title}</h3>
+                      <ul className="space-y-3 text-left">
+                        {cat.items.map((item, i) => (
+                          <li key={i}>
+                            {item === 'Easy Shirts' ? (
+                              <Link to="/easy-tshirt" className="text-gray-500 font-normal hover:text-[#C63B4C] transition-colors cursor-pointer normal-case text-[15px]">
                                 {item}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
+                              </Link>
+                            ) : (
+                              <span className="text-gray-500 font-normal hover:text-[#C63B4C] transition-colors cursor-pointer normal-case text-[15px]">{item}</span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </Link>
-            <Link to={'/contact'} className="hover:text-[#C63B4C] cursor-pointer transition-colors">Contact</Link>
-            <Link to={'/blog'} className="hover:text-[#C63B4C] cursor-pointer transition-colors">Blog</Link>
+                  ))}
+                </div>
+              </div>
+            </li>
+
+            <li><Link to={'/contact'} className="hover:text-[#C63B4C] cursor-pointer transition-colors">Contact</Link></li>
+            <li><Link to={'/blog'} className="hover:text-[#C63B4C] cursor-pointer transition-colors">Blog</Link></li>
           </ul>
 
           {/* Icons */}
